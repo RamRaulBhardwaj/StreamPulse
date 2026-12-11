@@ -11,9 +11,10 @@ import { logger } from '../config/logger.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const bundledVideoDir = path.join(__dirname, '../../uploads/videos');
 const videoStorageDir = process.env.VERCEL
   ? '/tmp/uploads/videos'
-  : path.join(__dirname, '../../uploads/videos');
+  : bundledVideoDir;
 
 // Demo Creators for Seeding & Offline Fallback
 const CREATORS = [
@@ -482,27 +483,30 @@ export const streamVideo = async (req, res, next) => {
       video = FALLBACK_STREAMS.find((s) => s._id === id || s.videoFileName === id);
     }
 
-    let videoPath;
+    const resolveVideoPath = (fileName) => {
+      const candidates = [
+        path.join(videoStorageDir, fileName),
+        path.join(bundledVideoDir, fileName)
+      ];
+      return candidates.find((p) => fs.existsSync(p)) || null;
+    };
+
+    let videoPath = null;
     let mimeType = 'video/mp4';
 
     if (video) {
-      videoPath = path.join(videoStorageDir, video.videoFileName);
       mimeType = video.mimeType || 'video/mp4';
+      videoPath =
+        resolveVideoPath(video.videoFileName) ||
+        resolveVideoPath('sample-tech.mp4');
     } else {
-      const directCandidate = path.join(videoStorageDir, id.endsWith('.mp4') ? id : `${id}.mp4`);
-      if (fs.existsSync(directCandidate)) {
-        videoPath = directCandidate;
-      } else {
-        const defaultSample = path.join(videoStorageDir, 'sample-tech.mp4');
-        if (fs.existsSync(defaultSample)) {
-          videoPath = defaultSample;
-        } else {
-          throw new ApiError(404, 'Video stream file not found');
-        }
-      }
+      const directFile = id.endsWith('.mp4') ? id : `${id}.mp4`;
+      videoPath =
+        resolveVideoPath(directFile) ||
+        resolveVideoPath('sample-tech.mp4');
     }
 
-    if (!fs.existsSync(videoPath)) {
+    if (!videoPath || !fs.existsSync(videoPath)) {
       throw new ApiError(404, 'Video file does not exist on storage');
     }
 
