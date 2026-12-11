@@ -135,8 +135,3 @@ npm run dev
 
 ---
 
-## 6. System Design Documentation
-
-- **Case Study Report (28 Pages):** [`StreamPulse_System_Design_CaseStudy.pdf`](./StreamPulse_System_Design_CaseStudy.pdf) / [`.docx`](./StreamPulse_System_Design_CaseStudy.docx)
-- **Entity-Relationship Diagram:** [`StreamPulse_ER_Diagram.png`](./StreamPulse_ER_Diagram.png)
-- **Team (Group G-24 — Chitkara University, 24CSE0318):** Ram Raul Bhardwaj, Pulkit Jindal, Pushkar Gupta, Ojas
