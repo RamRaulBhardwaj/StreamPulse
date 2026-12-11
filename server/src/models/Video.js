@@ -74,6 +74,11 @@ const videoSchema = new mongoose.Schema(
         ref: 'User'
       }
     ],
+    baseLikes: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
     creator: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -93,9 +98,10 @@ videoSchema.index({ category: 1, createdAt: -1 });
 // Text Index: Title, Description, and Tags (for full-text search)
 videoSchema.index({ title: 'text', description: 'text', tags: 'text' });
 
-// Virtual: likesCount
+// Virtual: likesCount (combines realistic baseLikes with user toggle likes)
 videoSchema.virtual('likesCount').get(function () {
-  return Array.isArray(this.likes) ? this.likes.length : 0;
+  const userLikes = Array.isArray(this.likes) ? this.likes.length : 0;
+  return (this.baseLikes || 0) + userLikes;
 });
 
 // Virtual populate for comments (stream chat)

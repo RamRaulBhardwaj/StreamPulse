@@ -1,120 +1,142 @@
-# StreamPulse — Twitch-Inspired Full-Stack Video Streaming Web Application
+# StreamPulse — Full-Stack Video Streaming Platform
 
-A full-stack, production-grade video streaming web platform designed with **Twitch's broadcast dark aesthetic** down to exact spacing, color tokens, and interactive components. Written in **pure modern JavaScript (ES6+)** with a Node.js/Express backend, MongoDB persistence, and a React + Tailwind CSS client.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-streampulse--ruddy.vercel.app-9147FF?style=for-the-badge&logo=vercel&logoColor=white)](https://streampulse-ruddy.vercel.app/)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20%2F%20Mongoose-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
----
+**Live Application:** 👉 **[https://streampulse-ruddy.vercel.app/](https://streampulse-ruddy.vercel.app/)**
 
-## 1. Core Architecture & Feature Overview
-
-StreamPulse provides a complete video streaming lifecycle:
-
-- **Custom HTTP 206 Partial Content Streaming Engine**: High-performance byte-range audio/video streaming using native Node.js `fs.createReadStream`, Buffers, and Range header computation.
-- **Robust Thumbnail & Media Delivery (Zero Broken Links)**:
-  - **Top 5 Live Carousel**: 5 local 16:9 cinematic thumbnails (`/client/public/thumbnails/live-1.png` through `live-5.png`) for live broadcasts.
-  - **20 Normal-Length Video Grid**: 20 distinct 16:9 local stock thumbnails (`/client/public/thumbnails/video-1.jpg` through `video-20.jpg`) covering Vlog, Sports, Movies, Tech, and Music categories.
-  - **Bulletproof Fallback Strategy**: Universal `onError` event handling on all thumbnail `<img>` elements that seamlessly recovers to `/thumbnails/default-thumbnail.jpg`.
-  - **User Uploads via Multer**: Multi-part form uploads persist video files to `/server/uploads/videos/` and cover thumbnails to `/server/uploads/thumbnails/`, instantly served through the Vite dev proxy and Express static middleware.
-- **Authentication & RBAC**: Secure JWT authentication with Bcrypt password hashing and role-based permissions (`creator`, `viewer`, `admin`).
-- **Interactive Social & Community Features**:
-  - Real-time live chat panel with REST polling (4-second interval) and Twitch-style colored usernames.
-  - Creator channel follow/unfollow system.
-  - Video like/unlike toggle with dynamic counters.
-  - Video comment moderation.
-- **Creator Studio & Analytics**:
-  - Live upload progress bar (`onUploadProgress`) with byte counters.
-  - Channel analytics powered by MongoDB `$facet` and `$group` aggregation pipelines.
-  - Video management dashboard with inline metadata editing and cascade deletion.
+StreamPulse is a full-stack, Twitch-inspired video streaming web application written in **pure modern JavaScript (ES6+)** with a Node.js/Express backend, MongoDB Atlas persistence, and a React + Tailwind CSS frontend. It features a custom **HTTP 206 Partial Content** byte-range streaming engine, JWT + Role-Based Access Control (RBAC), creator video uploads with live progress tracking, and MongoDB `$facet` analytics.
 
 ---
 
-## 2. Twitch-Authentic Visual Design System
+## 1. Key Features
 
-- **Exact Color Palette**:
-  - Canvas background: `#0E0E10` (`bg-twitch-bg`)
-  - Top bar, left sidebar & chat rail: `#18181B` (`bg-twitch-sidebar`)
-  - Cards & elevated inputs: `#1F1F23` (`bg-twitch-card`)
-  - Subtle borders/dividers: `#2F2F35` (`border-twitch-border`)
-  - Brand accent (Twitch Purple): `#9147FF` (hover `#772CE8`) (`bg-twitch-purple`)
-  - Live / Streaming badge: `#EB0400` (`bg-twitch-live`)
-  - Primary text: `#EFEFF1`, Secondary muted text: `#ADADB8`
-- **Persistent 3-Pane App Shell**:
-  1. **Sticky Top Navbar (`h-[50px]`)**: Broadcast logo, Following & Browse tabs with purple bottom indicators, search input with `#2F2F35` border and `#9147FF` focus ring, Creator Studio action, and User Profile menu.
-  2. **Collapsible Left Sidebar (`w-60` / `w-[50px]`)**: Recommended & Followed Channels list with creator avatars, handles, category subtitles, `#EB0400` live indicator dots, and compact viewer tallies.
-  3. **Main Content Canvas**:
-     - **Home Directory (`/`)**: Hero Spotlight live stream carousel with red `LIVE` badge, category filter pills (Vlog, Sports, Movies, Tech, Music), and dense 16:9 stream cards with **Twitch's signature purple corner-offset hover animation** (`-translate-y-1 translate-x-1` revealing a solid `#9147FF` frame).
-     - **Watch Page (`/watch/:id`)**: 16:9 cinema video player with **Theater Mode toggle**, Channel header with purple ring border, follow button, like button, view count, and collapsible **Stream Chat panel** (`w-[340px]`).
-     - **Creator Studio (`/upload`) & Dashboard (`/dashboard`)**: KPI analytics cards, category breakdown charts, and drag-and-drop upload zone with live upload progress tracking.
+- **Custom HTTP 206 Partial Content Streaming Engine:** Bounded `2 MB` byte-range chunk streaming using Node.js `fs.createReadStream`, `Range` header parsing, `Content-Range` responses, HTTP `416` validation, and automatic stream cleanup on client disconnect (`req.on('close')`).
+- **Live Spotlight & 4×4 Stream Catalog:**
+  - **Hero Spotlight Carousel:** 5 live broadcast highlights with `LIVE` indicators and viewer tallies.
+  - **20 Seeded VODs:** Realistic view counts (`43.2K`–`420K`) and YouTube-scale like counts (`3.9K`–`52.4K`) across Vlog, Sports, Movies, Tech, and Music categories, with Big Buck Bunny sample playback and universal `onError` thumbnail fallback (`/thumbnails/default-thumbnail.jpg`).
+- **Authentication, Validation & RBAC:**
+  - Bcrypt password hashing (`10` salt rounds) and signed JWT authentication (`viewer`, `creator`, `admin` roles).
+  - Strict registration validation with disposable-email blocklists and live DNS MX record verification (`dns/promises`).
+- **Creator Studio & Analytics Dashboard:**
+  - Multipart `.mp4` (up to `200 MB`) and cover thumbnail (`JPEG`/`PNG`/`WebP`) uploads via Multer with live Axios `onUploadProgress` byte counters.
+  - Real-time KPI cards & category breakdown powered by MongoDB `$facet`, `$group`, and `$lookup` aggregation pipelines, plus inline metadata editing and cascade deletion (`Comment` + disk files).
+- **Social Engagement:** Creator follow/unfollow graph, video like/unlike toggles, and comment threads with author/admin moderation.
 
 ---
 
-## 3. Quick Start Guide
+## 2. Tech Stack & Architecture
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, React Router v6, Axios (JWT interceptors), Tailwind CSS, Lucide Icons, Vite |
+| **Backend** | Node.js (ESM), Express 4, Multer, Express-Validator, Bcryptjs, JSON Web Token, Morgan |
+| **Database** | MongoDB Atlas / Mongoose 8 (with `$text` search, compound indexes, `$facet` aggregation, and offline fallback) |
+| **Deployment** | Vercel Multi-Service (`client` Vite + `server` Express serverless) & MongoDB Atlas |
+
+### Project Structure
+```text
+├── api/                     # Serverless API adapter
+├── client/                  # React 18 + Tailwind CSS frontend (Vite)
+│   ├── public/thumbnails/   # Local 16:9 cover assets & default fallback
+│   └── src/
+│       ├── components/      # TwitchPlayer, StreamCard, HeroSpotlight, CommentSection, Navbar, Sidebar
+│       ├── context/         # AuthContext + authReducer (JWT persistence)
+│       ├── pages/           # Home, Watch, Upload, Dashboard, Login, Register
+│       └── services/        # Axios API client, authService, videoService, commentService
+├── server/                  # Node.js + Express backend
+│   ├── src/
+│   │   ├── config/          # MongoDB connection (db.js) & structured logger
+│   │   ├── controllers/     # authController, videoController, commentController, statsController
+│   │   ├── events/          # Node.js EventEmitter lifecycle hooks (videoEvents.js)
+│   │   ├── middlewares/     # JWT protect, RBAC authorizeRoles, Multer uploadMedia, validate, errorHandler
+│   │   ├── models/          # Mongoose schemas: User, Video, Comment
+│   │   ├── routes/          # authRoutes, videoRoutes, commentRoutes
+│   │   └── utils/           # ApiError, ApiResponse, authValidation (DNS MX), seeder
+│   └── uploads/             # Local/bundled media storage (videos/ & thumbnails/)
+├── StreamPulse_System_Design_CaseStudy.pdf  # 28-page System Design Case Study report
+├── StreamPulse_ER_Diagram.png               # Chen ER Diagram
+└── vercel.json              # Vercel multi-service routing configuration
+```
+
+---
+
+## 3. HTTP 206 Partial Content Streaming Engine
+
+When a viewer plays a video (`GET /api/videos/:id/stream`):
+1. Resolves the `.mp4` path from storage and reads byte length via `fs.statSync(videoPath).size`.
+2. Parses the incoming HTTP `Range` request header (e.g., `bytes=0-`).
+3. Computes a `2 MB` chunk window (`start`, `end`, `contentLength = end - start + 1`).
+4. Responds with **HTTP 206 Partial Content** (`Content-Range`, `Accept-Ranges: bytes`, `Content-Length`, `Content-Type: video/mp4`) and pipes `fs.createReadStream(videoPath, { start, end })`.
+5. Emits a `video:streamed` event via `VideoEventEmitter` with byte-range metrics and client IP.
+
+---
+
+## 4. Quick Start (Local Development)
 
 ### Prerequisites
-- Node.js (v18+)
-- MongoDB (Local instance or MongoDB Atlas URI in `.env`, or automatic dev in-memory fallback)
+- **Node.js** `v18+`
+- **MongoDB** (Local instance or MongoDB Atlas URI)
 
-### Installation & Launch
-From the project root:
+### Setup & Run
 ```bash
-# 1. Install all dependencies (root, server, and client)
+# 1. Install dependencies (root, server, and client)
 npm run install:all
 
-# 2. Seed database with initial creators, streams, followers, and chat messages
-npm run server:seed
+# 2. Configure environment variables in server/.env
+# PORT=5000
+# MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/bee_video_streaming?retryWrites=true&w=majority
+# JWT_SECRET=your_secret_key
+# CLIENT_URL=http://localhost:5173
 
-# 3. Start backend Express server and Vite React frontend concurrently
+# 3. Seed MongoDB with 8 users, 25 videos, and sample comments
+cd server
+node src/utils/seeder.js
+cd ..
+
+# 4. Run frontend (http://localhost:5173) and backend (http://localhost:5000)
 npm run dev
 ```
 
-- **Frontend**: [http://localhost:5173](http://localhost:5173)
-- **Backend API**: [http://localhost:5000](http://localhost:5000)
-
-### Pre-Configured Demo Accounts (Ready for Testing)
+### Demo Accounts
 
 | Role | Email | Password | Permissions |
 | :--- | :--- | :--- | :--- |
-| **Creator** | `creator@example.com` | `password123` | Upload streams, manage broadcasts in Creator Studio, view analytics, stream chat |
-| **Viewer** | `viewer@example.com` | `password123` | Stream videos, follow channels, toggle likes, participate in live chat |
-| **Admin** | `admin@example.com` | `password123` | Full moderation access across all channels, streams, and chat messages |
+| **Creator** | `creator@example.com` | `password123` | Upload videos, manage broadcasts in Creator Studio & Dashboard, view `$facet` analytics |
+| **Viewer** | `viewer@example.com` | `password123` | Stream videos, follow creators, toggle likes, post/delete own comments |
+| **Admin** | `admin@example.com` | `password123` | Full moderation access across all videos and comments |
 
 ---
 
-## 4. HTTP 206 Partial Content Streaming Engine
+## 5. REST API Reference
 
-When a client requests a video chunk (`GET /api/videos/:id/stream`):
-1. The server checks file existence and retrieves byte length via `fs.statSync(videoPath).size`.
-2. The server parses the HTTP `Range` request header (e.g. `bytes=0-1048576`).
-3. Computes chunk byte boundaries: `start`, `end`, and `contentLength = end - start + 1`.
-4. Responds with **HTTP 206 Partial Content**:
-   - `Content-Range: bytes ${start}-${end}/${fileSize}`
-   - `Accept-Ranges: bytes`
-   - `Content-Length: ${contentLength}`
-   - `Content-Type: video/mp4`
-5. Pipes `fs.createReadStream(videoPath, { start, end }).pipe(res)`.
-6. Emits `video:streamed` event via Node.js `EventEmitter` with chunk byte metrics and client IP.
+| Category | Method & Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| **Health** | `GET /api/health` | Public | Server online status & uptime |
+| **Auth** | `POST /api/auth/register` | Public | Register user with DNS MX & password checks |
+| **Auth** | `POST /api/auth/login` | Public | Authenticate user & return JWT |
+| **Auth** | `GET /api/auth/me` | Protected | Current user profile & following list |
+| **Auth** | `POST /api/auth/follow/:creatorId` | Protected | Toggle follow/unfollow creator channel |
+| **Auth** | `GET /api/auth/channels` | Public | List recommended channels for sidebar |
+| **Videos** | `GET /api/videos` | Public | Paginated catalog (`category`, `search`, `sort`, `page`, `limit`) |
+| **Videos** | `GET /api/videos/:id/stream` | Public | HTTP 206 Partial Content byte-range video stream |
+| **Videos** | `GET /api/videos/analytics` | Public | Mongoose `$facet` & `$group` platform analytics |
+| **Videos** | `GET /api/videos/:id` | Public | Video details (increments `views` & populates creator/comments) |
+| **Videos** | `POST /api/videos` | `creator`, `admin` | Upload MP4 video & cover thumbnail via Multer |
+| **Videos** | `PUT /api/videos/:id` | Owner, `admin` | Update stream metadata |
+| **Videos** | `DELETE /api/videos/:id` | Owner, `admin` | Cascade delete video, comments, and media files |
+| **Videos** | `POST /api/videos/:id/like` | Protected | Toggle video like/unlike |
+| **Comments** | `GET /api/videos/:videoId/comments` | Public | Retrieve comments for a video |
+| **Comments** | `POST /api/videos/:videoId/comments` | Protected | Post a comment |
+| **Comments** | `DELETE /api/comments/:id` | Author, `admin` | Delete a comment |
 
 ---
 
-## 5. REST API Specification
+## 6. System Design Documentation
 
-### Authentication (`/api/auth`)
-- `POST /api/auth/register` — Register user (`name`, `email`, `password`)
-- `POST /api/auth/login` — Login user (`email`, `password`), returns JWT
-- `GET /api/auth/me` — Protected: current user profile & following list
-- `POST /api/auth/follow/:creatorId` — Protected: toggle follow/unfollow a creator channel
-- `GET /api/auth/channels` — Public: list recommended channels for the sidebar
-
-### Streams & Videos (`/api/videos`)
-- `GET /api/videos` — Public: list streams with `category`, `search`, `sort`, `page`, `limit`
-- `GET /api/videos/:id/stream` — **HTTP 206 Partial Content** byte-range video streaming
-- `GET /api/videos/analytics` & `GET /api/videos/stats` — Mongoose `.aggregate()` analytics pipeline
-- `GET /api/videos/:id` — Public: stream metadata, increments views, populates creator
-- `POST /api/videos` — Protected (`creator`, `admin`): upload MP4 video & thumbnail via Multer
-- `PUT /api/videos/:id` — Protected (owner, `admin`): update stream metadata
-- `DELETE /api/videos/:id` — Protected (owner, `admin`): cascade delete video, files, and comments
-- `POST /api/videos/:id/like` — Protected: toggle like/unlike
-
-### Stream Chat (`/api/videos/:id/comments`)
-- `GET /api/videos/:id/comments` — Public: fetch latest chat messages (polled every 4 seconds)
-- `POST /api/videos/:id/comments` — Protected: post message to stream chat
-- `DELETE /api/comments/:id` — Protected (author, creator, `admin`): delete message
+- **Case Study Report (28 Pages):** [`StreamPulse_System_Design_CaseStudy.pdf`](./StreamPulse_System_Design_CaseStudy.pdf) / [`.docx`](./StreamPulse_System_Design_CaseStudy.docx)
+- **Entity-Relationship Diagram:** [`StreamPulse_ER_Diagram.png`](./StreamPulse_ER_Diagram.png)
+- **Team (Group G-24 — Chitkara University, 24CSE0318):** Ram Raul Bhardwaj, Pulkit Jindal, Pushkar Gupta, Ojas

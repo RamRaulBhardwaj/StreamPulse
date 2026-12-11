@@ -36,6 +36,7 @@ export const FALLBACK_STREAMS = [
     thumbnailFileName: 'live-1.png',
     size: 788493,
     views: 58200,
+    likesCount: 6400,
     isLive: true,
     duration: 'LIVE',
     category: 'Sports',
@@ -52,6 +53,7 @@ export const FALLBACK_STREAMS = [
     thumbnailFileName: 'live-2.png',
     size: 788493,
     views: 32400,
+    likesCount: 4100,
     isLive: true,
     duration: 'LIVE',
     category: 'Tech',
@@ -68,6 +70,7 @@ export const FALLBACK_STREAMS = [
     thumbnailFileName: 'live-3.png',
     size: 788493,
     views: 76100,
+    likesCount: 9800,
     isLive: true,
     duration: 'LIVE',
     category: 'Vlog',
@@ -84,6 +87,7 @@ export const FALLBACK_STREAMS = [
     thumbnailFileName: 'live-4.png',
     size: 788493,
     views: 41800,
+    likesCount: 5300,
     isLive: true,
     duration: 'LIVE',
     category: 'Music',
@@ -100,6 +104,7 @@ export const FALLBACK_STREAMS = [
     thumbnailFileName: 'live-5.png',
     size: 788493,
     views: 29500,
+    likesCount: 3700,
     isLive: true,
     duration: 'LIVE',
     category: 'Movies',
@@ -686,7 +691,7 @@ export const getVideos = async (req, res, next) => {
       let sortOptions = { views: -1 };
       if (sort === 'newest') sortOptions = { createdAt: -1 };
       if (sort === 'oldest') sortOptions = { createdAt: 1 };
-      if (sort === 'popular') sortOptions = { views: -1 };
+      if (sort === 'popular') sortOptions = { baseLikes: -1, views: -1 };
 
       totalVideos = await Video.countDocuments(query);
       videos = await Video.find(query)
@@ -984,7 +989,7 @@ export const toggleLike = async (req, res, next) => {
         200,
         {
           isLiked: !alreadyLiked,
-          likesCount: video.likes.length
+          likesCount: (video.baseLikes || 0) + video.likes.length
         },
         alreadyLiked ? 'Video unliked' : 'Video liked'
       )
