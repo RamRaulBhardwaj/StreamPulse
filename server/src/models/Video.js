@@ -184,8 +184,12 @@ videoSchema.post('findOneAndDelete', async function (doc) {
       await Comment.deleteMany({ video: doc._id });
 
       // 2. Remove video file from disk
+      const uploadsBaseDir = process.env.VERCEL
+        ? '/tmp/uploads'
+        : path.join(__dirname, '../../uploads');
+
       if (doc.videoFileName) {
-        const videoFilePath = path.join(__dirname, '../../uploads/videos', doc.videoFileName);
+        const videoFilePath = path.join(uploadsBaseDir, 'videos', doc.videoFileName);
         if (fs.existsSync(videoFilePath)) {
           fs.unlinkSync(videoFilePath);
           logger.info(`Unlinked video file: ${doc.videoFileName}`);
@@ -194,7 +198,7 @@ videoSchema.post('findOneAndDelete', async function (doc) {
 
       // 3. Remove thumbnail file from disk
       if (doc.thumbnailFileName) {
-        const thumbFilePath = path.join(__dirname, '../../uploads/thumbnails', doc.thumbnailFileName);
+        const thumbFilePath = path.join(uploadsBaseDir, 'thumbnails', doc.thumbnailFileName);
         if (fs.existsSync(thumbFilePath)) {
           fs.unlinkSync(thumbFilePath);
           logger.info(`Unlinked thumbnail file: ${doc.thumbnailFileName}`);

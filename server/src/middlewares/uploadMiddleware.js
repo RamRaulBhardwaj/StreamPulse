@@ -7,8 +7,11 @@ import { ApiError } from '../utils/apiError.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const videoUploadDir = path.join(__dirname, '../../uploads/videos');
-const thumbnailUploadDir = path.join(__dirname, '../../uploads/thumbnails');
+const uploadsBaseDir = process.env.VERCEL
+  ? '/tmp/uploads'
+  : path.join(__dirname, '../../uploads');
+const videoUploadDir = path.join(uploadsBaseDir, 'videos');
+const thumbnailUploadDir = path.join(uploadsBaseDir, 'thumbnails');
 
 // Ensure directories exist
 if (!fs.existsSync(videoUploadDir)) {

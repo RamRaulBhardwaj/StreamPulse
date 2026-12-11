@@ -11,7 +11,9 @@ import { logger } from '../config/logger.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const videoStorageDir = path.join(__dirname, '../../uploads/videos');
+const videoStorageDir = process.env.VERCEL
+  ? '/tmp/uploads/videos'
+  : path.join(__dirname, '../../uploads/videos');
 
 // Demo Creators for Seeding & Offline Fallback
 const CREATORS = [

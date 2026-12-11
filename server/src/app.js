@@ -3,6 +3,8 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import morgan from 'morgan';
+import mongoose from 'mongoose';
+import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import videoRoutes from './routes/videoRoutes.js';
 import commentRoutes from './routes/commentRoutes.js';
@@ -35,10 +37,27 @@ if (process.env.NODE_ENV === 'development') {
 }
 app.use(requestLogger);
 
+// Ensure DB connection in serverless environments (e.g., Vercel)
+let dbConnectPromise = null;
+app.use(async (_req, _res, next) => {
+  if (mongoose.connection.readyState === 0) {
+    if (!dbConnectPromise) {
+      dbConnectPromise = connectDB().catch(() => {
+        dbConnectPromise = null;
+      });
+    }
+    await dbConnectPromise;
+  }
+  next();
+});
+
 // Serve static thumbnail images
+const thumbnailStaticDir = process.env.VERCEL
+  ? '/tmp/uploads/thumbnails'
+  : path.join(__dirname, '../uploads/thumbnails');
 app.use(
   '/uploads/thumbnails',
-  express.static(path.join(__dirname, '../uploads/thumbnails'))
+  express.static(thumbnailStaticDir)
 );
 
 // Health check endpoint
