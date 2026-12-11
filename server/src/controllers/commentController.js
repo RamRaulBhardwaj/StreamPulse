@@ -253,13 +253,19 @@ export const getVideoComments = async (req, res, next) => {
     let comments = [];
     let totalComments = 0;
     let videoCategory = 'Coding';
+    let isMulterUpload = videoId.startsWith('vid_');
 
-    // 1. Detect video category to ensure topic-specific comments
+    // 1. Detect video category and check if this is a Multer-uploaded video
     if (mongoose.connection.readyState === 1 && mongoose.Types.ObjectId.isValid(videoId)) {
       try {
-        const foundVideo = await Video.findById(videoId).select('category');
-        if (foundVideo && foundVideo.category) {
-          videoCategory = foundVideo.category;
+        const foundVideo = await Video.findById(videoId).select('category videoFileName');
+        if (foundVideo) {
+          if (foundVideo.category) {
+            videoCategory = foundVideo.category;
+          }
+          if (foundVideo.videoFileName?.startsWith('video-')) {
+            isMulterUpload = true;
+          }
         }
 
         totalComments = await Comment.countDocuments({ video: videoId });
@@ -276,18 +282,25 @@ export const getVideoComments = async (req, res, next) => {
       const fallbackVideo = FALLBACK_STREAMS.find(
         (s) => s._id === videoId || s.creator?._id === videoId
       );
-      if (fallbackVideo && fallbackVideo.category) {
-        videoCategory = fallbackVideo.category;
+      if (fallbackVideo) {
+        if (fallbackVideo.category) {
+          videoCategory = fallbackVideo.category;
+        }
+        if (fallbackVideo.videoFileName?.startsWith('video-')) {
+          isMulterUpload = true;
+        }
       }
     }
 
-    // 2. Select topic-specific fallback comments matching the video category
+    // 2. Select topic-specific fallback comments only for seeded demo videos (never Multer uploads)
     const categoryKey =
       Object.keys(TOPIC_COMMENTS).find(
         (k) => k.toLowerCase() === (videoCategory || '').toLowerCase()
       ) || (videoCategory === 'Tech' ? 'Tech' : 'Coding');
 
-    const defaultTopicComments = TOPIC_COMMENTS[categoryKey] || TOPIC_COMMENTS.Coding;
+    const defaultTopicComments = isMulterUpload
+      ? []
+      : (TOPIC_COMMENTS[categoryKey] || TOPIC_COMMENTS.Coding);
 
     // 3. Combine with newly created user comments for this specific video
     const videoInMemory = IN_MEMORY_COMMENTS.filter((c) => c.video === videoId);
@@ -302,7 +315,9 @@ export const getVideoComments = async (req, res, next) => {
         {
           category: videoCategory,
           comments: combinedComments.slice(0, limit),
-          totalComments: totalComments + videoInMemory.length || combinedComments.length
+          totalComments: isMulterUpload
+            ? totalComments + videoInMemory.length
+            : (totalComments + videoInMemory.length || combinedComments.length)
         },
         'Comments retrieved successfully'
       )
