@@ -103,22 +103,43 @@ export const seedData = async () => {
       CinemaScope: creator6._id
     };
 
+    // All 8 seeded user IDs for varied realistic likes per video
+    const allUserIds = [
+      creator1._id,
+      creator2._id,
+      creator3._id,
+      creator4._id,
+      creator5._id,
+      creator6._id,
+      admin._id,
+      viewer._id
+    ];
+
     // 2. Insert all 25 Videos (5 Live + 20 Normal across Vlog, Sports, Movies, Tech, Music)
-    const videosToInsert = FALLBACK_STREAMS.map((s) => ({
-      title: s.title,
-      description: s.description,
-      videoFileName: s.videoFileName,
-      thumbnailFileName: s.thumbnailFileName || '',
-      mimeType: 'video/mp4',
-      size: s.size,
-      views: s.views,
-      isLive: s.isLive,
-      duration: s.duration || '12:30',
-      category: s.category,
-      tags: s.tags,
-      likes: [viewer._id],
-      creator: creatorMap[s.creator.name] || creator1._id
-    }));
+    const videosToInsert = FALLBACK_STREAMS.map((s, idx) => {
+      // Vary likes between 2 and 8 users based on views & index
+      const likeCount = Math.min(
+        allUserIds.length,
+        Math.max(2, Math.round((s.views || 30000) / 45000) + (idx % 4) + 1)
+      );
+      const offset = idx % allUserIds.length;
+      const rotated = [...allUserIds.slice(offset), ...allUserIds.slice(0, offset)];
+      return {
+        title: s.title,
+        description: s.description,
+        videoFileName: s.videoFileName,
+        thumbnailFileName: s.thumbnailFileName || '',
+        mimeType: 'video/mp4',
+        size: s.size,
+        views: s.views,
+        isLive: s.isLive,
+        duration: s.duration || '12:30',
+        category: s.category,
+        tags: s.tags,
+        likes: rotated.slice(0, likeCount),
+        creator: creatorMap[s.creator.name] || creator1._id
+      };
+    });
 
     const insertedVideos = await Video.insertMany(videosToInsert);
     logger.info(`Inserted ${insertedVideos.length} videos (5 live + 20 normal-length).`);
